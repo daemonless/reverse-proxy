@@ -7,7 +7,7 @@
 ARG RP_VERSION=
 ARG CADDY_VERSION=
 
-FROM golang:1.26-alpine AS caddy-build
+FROM golang:1.27-alpine AS caddy-build
 ARG CADDY_VERSION
 RUN apk add --no-cache git ca-certificates curl && \
     go install github.com/caddyserver/xcaddy/cmd/xcaddy@v0.4.7
