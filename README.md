@@ -41,301 +41,6 @@ Native FreeBSD (amd64 and arm64). Caddy is built from source; the admin and web 
 | **Source** | [https://github.com/daemonless/reverse-proxy](https://github.com/daemonless/reverse-proxy) |
 | **Website** | [https://daemonless.io/images/reverse-proxy/](https://daemonless.io/images/reverse-proxy/) |
 
-## Version Tags
-| Tag | Description | Best For |
-| :--- | :--- | :--- |
-| `latest` | **daemonless Appliance**. Managed Caddy reverse proxy with a web UI. Caddy built from source; the admin from daemonless/reverse-proxy-src releases. | Most users — recommended. |
-
-## Prerequisites
-Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
-
-## Deployment
-
-### Podman Compose
-
-**Names from container labels.** Containers on this machine with io.daemonless.proxy labels get names here. The proxy reads podman's socket; the web UI never does.
-
-#### Off (default)
-
-Save as `compose.yaml`:
-
-```yaml { data-zip-bundle="reverse-proxy-podman" data-zip-filename="compose.yaml" }
-name: reverse-proxy
-
-services:
-  reverse-proxy:
-    image: ghcr.io/daemonless/reverse-proxy:latest
-    container_name: reverse-proxy
-    # "always", not "unless-stopped": FreeBSD's podman rc.d only auto-starts
-    # containers with restart-policy=always at boot (needs podman_enable=YES).
-    restart: always
-    # SELinux (Fedora, RHEL): lets the proxy use its folders and podman's
-    # socket. Ignored where there is no SELinux.
-    security_opt:
-      - label=disable
-
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=UTC
-      # - RP_ADMIN_URL=https://192.168.1.5:8443
-      # Set by an app that installs the proxy (fjord); empty otherwise.
-      - RP_PAIRING_KEY=
-      - RP_PAIRING_NAME=fjord
-      - RP_PAIRING_ID=
-      - RP_SETUP_TOKEN=
-      - RP_PAIRING_URL=
-
-    volumes:
-      - /path/to/containers/reverse-proxy:/config
-      - /path/to/containers/reverse-proxy/data:/data
-      # Names from container labels: point RP_PODMAN_DIR at the host's
-      # /var/run/podman (the directory). Empty directory: off.
-      - ${RP_PODMAN_DIR:-/path/to/containers/reverse-proxy/podman}:/var/run/podman:ro
-
-    ports:
-      - 80:80
-      - 443:443
-      - 8443:8443
-```
-
-Then run `podman-compose up -d`.
-
-#### On: the proxy reads podman's socket
-
-**1.** Save as `.env` and fill in what is empty:
-
-```env { data-zip-bundle="reverse-proxy-podman-container_labels-on" data-zip-filename=".env" }
-# Names from container labels: On: the proxy reads podman's socket
-RP_PODMAN_DIR=/var/run/podman
-```
-
-**2.** Save as `compose.yaml`:
-
-```yaml { data-zip-bundle="reverse-proxy-podman-container_labels-on" data-zip-filename="compose.yaml" }
-name: reverse-proxy
-
-services:
-  reverse-proxy:
-    image: ghcr.io/daemonless/reverse-proxy:latest
-    container_name: reverse-proxy
-    # "always", not "unless-stopped": FreeBSD's podman rc.d only auto-starts
-    # containers with restart-policy=always at boot (needs podman_enable=YES).
-    restart: always
-    # SELinux (Fedora, RHEL): lets the proxy use its folders and podman's
-    # socket. Ignored where there is no SELinux.
-    security_opt:
-      - label=disable
-
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=UTC
-      # - RP_ADMIN_URL=https://192.168.1.5:8443
-      # Set by an app that installs the proxy (fjord); empty otherwise.
-      - RP_PAIRING_KEY=
-      - RP_PAIRING_NAME=fjord
-      - RP_PAIRING_ID=
-      - RP_SETUP_TOKEN=
-      - RP_PAIRING_URL=
-
-    volumes:
-      - /path/to/containers/reverse-proxy:/config
-      - /path/to/containers/reverse-proxy/data:/data
-      # Names from container labels: point RP_PODMAN_DIR at the host's
-      # /var/run/podman (the directory). Empty directory: off.
-      - ${RP_PODMAN_DIR:-/path/to/containers/reverse-proxy/podman}:/var/run/podman:ro
-
-    ports:
-      - 80:80
-      - 443:443
-      - 8443:8443
-```
-
-Then run `podman-compose up -d`.
-
-### AppJail Director
-
-#### Off (default)
-
-**.env**:
-
-```
-# .env
-
-DIRECTOR_PROJECT=reverse-proxy
-PUID=1000
-PGID=1000
-TZ=UTC
-RP_PAIRING_KEY=<RP_PAIRING_KEY>
-RP_PAIRING_NAME=fjord
-RP_PAIRING_ID=
-RP_SETUP_TOKEN=<RP_SETUP_TOKEN>
-RP_PAIRING_URL=
-```
-
-**appjail-director.yml**:
-
-```yaml
-# appjail-director.yml
-
-options:
-  - virtualnet: ':<random> default'
-  - nat:
-services:
-  reverse-proxy:
-    name: reverse_proxy
-    options:
-      - container: 'args:--pull'
-      - expose: '80:80 proto:tcp'
-      - expose: '443:443 proto:tcp'
-      - expose: '8443:8443 proto:tcp'
-    oci:
-      user: root
-      environment:
-        - PUID: !ENV '${PUID}'
-        - PGID: !ENV '${PGID}'
-        - TZ: !ENV '${TZ}'
-        - RP_PAIRING_KEY: !ENV '${RP_PAIRING_KEY}'
-        - RP_PAIRING_NAME: !ENV '${RP_PAIRING_NAME}'
-        - RP_PAIRING_ID: !ENV '${RP_PAIRING_ID}'
-        - RP_SETUP_TOKEN: !ENV '${RP_SETUP_TOKEN}'
-        - RP_PAIRING_URL: !ENV '${RP_PAIRING_URL}'
-    volumes:
-      - reverse-proxy: /config
-      - reverse-proxy_data: /data
-      - reverse-proxy_podman}: -/path/to/containers/reverse-proxy/podman}
-volumes:
-  reverse-proxy:
-    device: '/containers/reverse-proxy'
-  reverse-proxy_data:
-    device: '/containers/reverse-proxy/data'
-  reverse-proxy_podman}:
-    device: '/containers/reverse-proxy/podman}'
-```
-
-**Makejail**:
-
-```
-# Makejail
-
-ARG tag=latest
-
-OPTION container=boot
-OPTION overwrite=force
-OPTION from=ghcr.io/daemonless/reverse-proxy:${tag}
-```
-
-Save the files above, then run `appjail-director up`.
-
-#### On: the proxy reads podman's socket
-
-**.env**:
-
-```
-# .env
-
-DIRECTOR_PROJECT=reverse-proxy
-PUID=1000
-PGID=1000
-TZ=UTC
-RP_PAIRING_KEY=<RP_PAIRING_KEY>
-RP_PAIRING_NAME=fjord
-RP_PAIRING_ID=
-RP_SETUP_TOKEN=<RP_SETUP_TOKEN>
-RP_PAIRING_URL=
-RP_PODMAN_DIR=/var/run/podman
-```
-
-**appjail-director.yml**:
-
-```yaml
-# appjail-director.yml
-
-options:
-  - virtualnet: ':<random> default'
-  - nat:
-services:
-  reverse-proxy:
-    name: reverse_proxy
-    options:
-      - container: 'args:--pull'
-      - expose: '80:80 proto:tcp'
-      - expose: '443:443 proto:tcp'
-      - expose: '8443:8443 proto:tcp'
-    oci:
-      user: root
-      environment:
-        - PUID: !ENV '${PUID}'
-        - PGID: !ENV '${PGID}'
-        - TZ: !ENV '${TZ}'
-        - RP_PAIRING_KEY: !ENV '${RP_PAIRING_KEY}'
-        - RP_PAIRING_NAME: !ENV '${RP_PAIRING_NAME}'
-        - RP_PAIRING_ID: !ENV '${RP_PAIRING_ID}'
-        - RP_SETUP_TOKEN: !ENV '${RP_SETUP_TOKEN}'
-        - RP_PAIRING_URL: !ENV '${RP_PAIRING_URL}'
-    volumes:
-      - reverse-proxy: /config
-      - reverse-proxy_data: /data
-      - reverse-proxy_podman}: -/path/to/containers/reverse-proxy/podman}
-volumes:
-  reverse-proxy:
-    device: '/containers/reverse-proxy'
-  reverse-proxy_data:
-    device: '/containers/reverse-proxy/data'
-  reverse-proxy_podman}:
-    device: '/containers/reverse-proxy/podman}'
-```
-
-**Makejail**:
-
-```
-# Makejail
-
-ARG tag=latest
-
-OPTION container=boot
-OPTION overwrite=force
-OPTION from=ghcr.io/daemonless/reverse-proxy:${tag}
-```
-
-Save the files above, then run `appjail-director up`.
-Open `http://<server>:80` from another machine (the server's own browser can't use a published port).
-
-## Parameters
-
-### Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `PUID` | `1000` | User ID for the admin process (Caddy stays root to bind 80 and 443) |
-| `PGID` | `1000` | Group ID for the admin process |
-| `TZ` | `UTC` | Timezone for the container |
-| `RP_PAIRING_KEY` | `<RP_PAIRING_KEY>` | Admin only. A key (32+ random characters) an app that installed the proxy, such as fjord, uses to manage hosts; registered once as a connected app |
-| `RP_PAIRING_NAME` | `fjord` | Admin only. The connected app's name for RP_PAIRING_KEY. Default: Paired app |
-| `RP_PAIRING_ID` | `` | Admin only. The installing app's permanent id, so several of them are told apart. Optional. |
-| `RP_SETUP_TOKEN` | `<RP_SETUP_TOKEN>` | Admin only. First-run setup token chosen by the installing app, so it can open setup for you. Default: a new one in the log |
-| `RP_PAIRING_URL` | `` | Admin only. Where the installing app is opened, shown as a way back to it. Optional. |
-| `RP_ADMIN_URL` | `` | Where you open the admin UI, e.g. https://192.168.1.5:8443. Optional: the proxy remembers the address you sign in at; this makes the first-run link exact before anyone has. |
-| `RP_TRUST_PORT` | `` | Host port that reaches the HTTP trust page if you publish it on something other than 80. Optional. |
-| `RP_DEBUG` | `` | Set to 1 for Caddy's full info-level log. Off by default so the log stays readable. |
-
-### Volumes
-
-| Path | Description |
-|------|-------------|
-| `/config` | Admin state and secrets |
-| `/data` | Certificates, ACME account and the internal CA |
-| `-/path/to/containers/reverse-proxy/podman}` |  |
-
-### Ports
-
-| Port | Protocol | Description |
-|------|----------|-------------|
-| `80` | TCP | HTTP: trust page and redirects to HTTPS |
-| `443` | TCP | HTTPS: your hosts |
-| `8443` | TCP | Admin UI (HTTPS) |
-
 ### First run
 
 Start the container and read its log: it prints a link like
@@ -495,6 +200,309 @@ They talk over unix sockets inside the container. The admin keeps one
 state file and writes Caddy's whole configuration from it: nothing is
 hand-edited, and a change Caddy refuses leaves the running one in place.
 
+## Prerequisites
+
+Before deploying, ensure your host environment is ready. See the [Quick Start Guide](https://daemonless.io/guides/quick-start) for host setup instructions.
+
+## Deployment
+
+### Podman Compose
+
+**Names from container labels.** Containers on this machine with io.daemonless.proxy labels get names here. The proxy reads podman's socket; the web UI never does.
+
+#### Off (default)
+
+Save as `compose.yaml`:
+
+```yaml { data-zip-bundle="reverse-proxy-podman" data-zip-filename="compose.yaml" }
+name: reverse-proxy
+
+services:
+  reverse-proxy:
+    image: ghcr.io/daemonless/reverse-proxy:latest
+    container_name: reverse-proxy
+    # "always", not "unless-stopped": FreeBSD's podman rc.d only auto-starts
+    # containers with restart-policy=always at boot (needs podman_enable=YES).
+    restart: always
+    # SELinux (Fedora, RHEL): lets the proxy use its folders and podman's
+    # socket. Ignored where there is no SELinux.
+    security_opt:
+      - label=disable
+
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+      # - RP_ADMIN_URL=https://192.168.1.5:8443
+      # Set by an app that installs the proxy (fjord); empty otherwise.
+      - RP_PAIRING_KEY=
+      - RP_PAIRING_NAME=fjord
+      - RP_PAIRING_ID=
+      - RP_SETUP_TOKEN=
+      - RP_PAIRING_URL=
+
+    volumes:
+      - /path/to/containers/reverse-proxy:/config
+      - /path/to/containers/reverse-proxy/data:/data
+      # Names from container labels: point RP_PODMAN_DIR at the host's
+      # /var/run/podman (the directory). Empty directory: off.
+      - ${RP_PODMAN_DIR:-/path/to/containers/reverse-proxy/podman}:/var/run/podman:ro
+
+    ports:
+      - 80:80
+      - 443:443
+      - 8443:8443
+```
+
+Then run `podman-compose up -d`.
+
+#### On: the proxy reads podman's socket
+
+**1.** Save as `.env` and fill in what is empty:
+
+```env { data-zip-bundle="reverse-proxy-podman-container_labels-on" data-zip-filename=".env" }
+# Names from container labels: On: the proxy reads podman's socket
+RP_PODMAN_DIR=/var/run/podman
+```
+
+**2.** Save as `compose.yaml`:
+
+```yaml { data-zip-bundle="reverse-proxy-podman-container_labels-on" data-zip-filename="compose.yaml" }
+name: reverse-proxy
+
+services:
+  reverse-proxy:
+    image: ghcr.io/daemonless/reverse-proxy:latest
+    container_name: reverse-proxy
+    # "always", not "unless-stopped": FreeBSD's podman rc.d only auto-starts
+    # containers with restart-policy=always at boot (needs podman_enable=YES).
+    restart: always
+    # SELinux (Fedora, RHEL): lets the proxy use its folders and podman's
+    # socket. Ignored where there is no SELinux.
+    security_opt:
+      - label=disable
+
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+      # - RP_ADMIN_URL=https://192.168.1.5:8443
+      # Set by an app that installs the proxy (fjord); empty otherwise.
+      - RP_PAIRING_KEY=
+      - RP_PAIRING_NAME=fjord
+      - RP_PAIRING_ID=
+      - RP_SETUP_TOKEN=
+      - RP_PAIRING_URL=
+
+    volumes:
+      - /path/to/containers/reverse-proxy:/config
+      - /path/to/containers/reverse-proxy/data:/data
+      # Names from container labels: point RP_PODMAN_DIR at the host's
+      # /var/run/podman (the directory). Empty directory: off.
+      - ${RP_PODMAN_DIR:-/path/to/containers/reverse-proxy/podman}:/var/run/podman:ro
+
+    ports:
+      - 80:80
+      - 443:443
+      - 8443:8443
+```
+
+Then run `podman-compose up -d`.
+
+### AppJail Director
+
+#### Off (default)
+
+**.env**:
+
+```
+# .env
+
+DIRECTOR_PROJECT=reverse-proxy
+PUID=1000
+PGID=1000
+TZ=UTC
+RP_PAIRING_KEY=<RP_PAIRING_KEY>
+RP_PAIRING_NAME=fjord
+RP_PAIRING_ID=
+RP_SETUP_TOKEN=<RP_SETUP_TOKEN>
+RP_PAIRING_URL=
+```
+
+**appjail-director.yml**:
+
+```yaml
+# appjail-director.yml
+
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  reverse-proxy:
+    name: reverse_proxy
+    options:
+      - container: 'args:--pull'
+      - expose: '80:80 proto:tcp'
+      - expose: '443:443 proto:tcp'
+      - expose: '8443:8443 proto:tcp'
+    oci:
+      user: root
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - TZ: !ENV '${TZ}'
+        - RP_PAIRING_KEY: !ENV '${RP_PAIRING_KEY}'
+        - RP_PAIRING_NAME: !ENV '${RP_PAIRING_NAME}'
+        - RP_PAIRING_ID: !ENV '${RP_PAIRING_ID}'
+        - RP_SETUP_TOKEN: !ENV '${RP_SETUP_TOKEN}'
+        - RP_PAIRING_URL: !ENV '${RP_PAIRING_URL}'
+    volumes:
+      - reverse-proxy: /config
+      - reverse-proxy_data: /data
+      - reverse-proxy_podman: /var/run/podman
+volumes:
+  reverse-proxy:
+    device: '/containers/reverse-proxy'
+  reverse-proxy_data:
+    device: '/containers/reverse-proxy/data'
+  reverse-proxy_podman:
+    device: '/containers/reverse-proxy/podman'
+```
+
+**Makejail**:
+
+```
+# Makejail
+
+ARG tag=latest
+
+OPTION container=boot
+OPTION overwrite=force
+OPTION from=ghcr.io/daemonless/reverse-proxy:${tag}
+```
+
+Save the files above, then run `appjail-director up`.
+
+#### On: the proxy reads podman's socket
+
+**.env**:
+
+```
+# .env
+
+DIRECTOR_PROJECT=reverse-proxy
+PUID=1000
+PGID=1000
+TZ=UTC
+RP_PAIRING_KEY=<RP_PAIRING_KEY>
+RP_PAIRING_NAME=fjord
+RP_PAIRING_ID=
+RP_SETUP_TOKEN=<RP_SETUP_TOKEN>
+RP_PAIRING_URL=
+RP_PODMAN_DIR=/var/run/podman
+```
+
+**appjail-director.yml**:
+
+```yaml
+# appjail-director.yml
+
+options:
+  - virtualnet: ':<random> default'
+  - nat:
+services:
+  reverse-proxy:
+    name: reverse_proxy
+    options:
+      - container: 'args:--pull'
+      - expose: '80:80 proto:tcp'
+      - expose: '443:443 proto:tcp'
+      - expose: '8443:8443 proto:tcp'
+    oci:
+      user: root
+      environment:
+        - PUID: !ENV '${PUID}'
+        - PGID: !ENV '${PGID}'
+        - TZ: !ENV '${TZ}'
+        - RP_PAIRING_KEY: !ENV '${RP_PAIRING_KEY}'
+        - RP_PAIRING_NAME: !ENV '${RP_PAIRING_NAME}'
+        - RP_PAIRING_ID: !ENV '${RP_PAIRING_ID}'
+        - RP_SETUP_TOKEN: !ENV '${RP_SETUP_TOKEN}'
+        - RP_PAIRING_URL: !ENV '${RP_PAIRING_URL}'
+    volumes:
+      - reverse-proxy: /config
+      - reverse-proxy_data: /data
+      - reverse-proxy_podman: /var/run/podman
+volumes:
+  reverse-proxy:
+    device: '/containers/reverse-proxy'
+  reverse-proxy_data:
+    device: '/containers/reverse-proxy/data'
+  reverse-proxy_podman:
+    device: '/containers/reverse-proxy/podman'
+```
+
+**Makejail**:
+
+```
+# Makejail
+
+ARG tag=latest
+
+OPTION container=boot
+OPTION overwrite=force
+OPTION from=ghcr.io/daemonless/reverse-proxy:${tag}
+```
+
+Save the files above, then run `appjail-director up`.
+
+### Fjord
+
+Install and manage **Daemonless Reverse Proxy** on FreeBSD with [fjord](https://fjord.daemonless.io):
+
+```bash
+fjord install reverse-proxy
+```
+Open `http://<server>:80` from another machine (the server's own browser can't use a published port).
+
+## Parameters
+
+### Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PUID` | `1000` | User ID for the admin process (Caddy stays root to bind 80 and 443) |
+| `PGID` | `1000` | Group ID for the admin process |
+| `TZ` | `UTC` | Timezone for the container |
+| `RP_PAIRING_KEY` | `<RP_PAIRING_KEY>` | Admin only. A key (32+ random characters) an app that installed the proxy, such as fjord, uses to manage hosts; registered once as a connected app |
+| `RP_PAIRING_NAME` | `fjord` | Admin only. The connected app's name for RP_PAIRING_KEY. Default: Paired app |
+| `RP_PAIRING_ID` | `` | Admin only. The installing app's permanent id, so several of them are told apart. Optional. |
+| `RP_SETUP_TOKEN` | `<RP_SETUP_TOKEN>` | Admin only. First-run setup token chosen by the installing app, so it can open setup for you. Default: a new one in the log |
+| `RP_PAIRING_URL` | `` | Admin only. Where the installing app is opened, shown as a way back to it. Optional. |
+| `RP_ADMIN_URL` | `` | Where you open the admin UI, e.g. https://192.168.1.5:8443. Optional: the proxy remembers the address you sign in at; this makes the first-run link exact before anyone has. |
+| `RP_TRUST_PORT` | `` | Host port that reaches the HTTP trust page if you publish it on something other than 80. Optional. |
+| `RP_DEBUG` | `` | Set to 1 for Caddy's full info-level log. Off by default so the log stays readable. |
+
+### Volumes
+
+| Path | Description |
+|------|-------------|
+| `/config` | Admin state and secrets |
+| `/data` | Certificates, ACME account and the internal CA |
+| `/var/run/podman` |  |
+
+### Ports
+
+| Port | Protocol | Description |
+|------|----------|-------------|
+| `80` | TCP | HTTP: trust page and redirects to HTTPS |
+| `443` | TCP | HTTPS: your hosts |
+| `8443` | TCP | Admin UI (HTTPS) |
+
+## Version Tags
+| Tag | Description | Best For |
+| :--- | :--- | :--- |
+| `latest` | **daemonless Appliance**. Managed Caddy reverse proxy with a web UI. Caddy built from source; the admin from daemonless/reverse-proxy-src releases. | Most users — recommended. |
 
 **Architectures:** amd64, aarch64
 **User:** `root` — the service process stays root by design, not dropped to `bsd`
