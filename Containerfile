@@ -8,7 +8,7 @@
 # custom Caddy (DNS modules compiled in) runs as root to bind 80/443; the
 # admin (Go, embedded UI, from daemonless/reverse-proxy-src releases) runs as
 # bsd and drives Caddy over unix sockets in /var/run/reverse-proxy.
-ARG BASE_VERSION=15.1
+ARG BASE_VERSION=15
 ARG FREEBSD_ARCH=amd64
 
 FROM ghcr.io/daemonless/base:${BASE_VERSION} AS caddy-build
