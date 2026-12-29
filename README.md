@@ -506,7 +506,7 @@ Open `http://<server>:80` from another machine (the server's own browser can't u
 
 **Architectures:** amd64, aarch64
 **User:** `root` — the service process stays root by design, not dropped to `bsd`
-**Base:** FreeBSD 15.1
+**Base:** FreeBSD 15
 
 ---
 
