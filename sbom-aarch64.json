@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-29T22:47:19Z",
+  "generated": "2026-12-31T12:03:30Z",
   "image": "reverse-proxy",
   "tags": {
     "latest-aarch64": {
-      "app_version": "0.3.0",
+      "app_version": "0.4.0",
       "arch": "aarch64",
-      "generated": "2026-12-29T22:46:12Z",
+      "generated": "2026-12-31T12:02:26Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -244,6 +244,13 @@
             "licenses": [
               "BSD2CLAUSE"
             ],
+            "name": "daemonless-tools",
+            "version": "0.1.0"
+          },
+          {
+            "licenses": [
+              "BSD2CLAUSE"
+            ],
             "name": "dsu",
             "version": "0.1.1"
           },
@@ -468,6 +475,11 @@
             "version": "v1.1.1"
           },
           {
+            "name": "github.com/caddy-dns/digitalocean",
+            "purl": "",
+            "version": "v0.0.0-20250606074528-04bde2867106"
+          },
+          {
             "name": "github.com/caddy-dns/duckdns",
             "purl": "",
             "version": "v0.5.0"
@@ -481,6 +493,11 @@
             "name": "github.com/caddy-dns/hetzner",
             "purl": "",
             "version": "v1.0.0"
+          },
+          {
+            "name": "github.com/caddy-dns/linode",
+            "purl": "",
+            "version": "v0.8.0"
           },
           {
             "name": "github.com/caddy-dns/ovh",
@@ -555,7 +572,12 @@
           {
             "name": "github.com/daemonless/reverse-proxy-src",
             "purl": "",
-            "version": "v0.3.0"
+            "version": "v0.4.0"
+          },
+          {
+            "name": "github.com/digitalocean/godo",
+            "purl": "",
+            "version": "v1.148.0"
           },
           {
             "name": "github.com/dlclark/regexp2/v2",
@@ -613,9 +635,19 @@
             "version": "v1.2.2"
           },
           {
+            "name": "github.com/go-resty/resty/v2",
+            "purl": "",
+            "version": "v2.16.5"
+          },
+          {
             "name": "github.com/google/certificate-transparency-go",
             "purl": "",
             "version": "v1.3.3"
+          },
+          {
+            "name": "github.com/google/go-querystring",
+            "purl": "",
+            "version": "v1.1.0"
           },
           {
             "name": "github.com/google/go-tpm",
@@ -653,6 +685,16 @@
             "version": "v2.30.0"
           },
           {
+            "name": "github.com/hashicorp/go-cleanhttp",
+            "purl": "",
+            "version": "v0.5.2"
+          },
+          {
+            "name": "github.com/hashicorp/go-retryablehttp",
+            "purl": "",
+            "version": "v0.7.8"
+          },
+          {
             "name": "github.com/huandu/xstrings",
             "purl": "",
             "version": "v1.6.1"
@@ -683,6 +725,11 @@
             "version": "v1.1.1"
           },
           {
+            "name": "github.com/libdns/digitalocean",
+            "purl": "",
+            "version": "v0.0.0-20250606071607-dfa7af5c2e31"
+          },
+          {
             "name": "github.com/libdns/duckdns",
             "purl": "",
             "version": "v0.3.0"
@@ -703,6 +750,11 @@
             "version": "v1.1.1"
           },
           {
+            "name": "github.com/libdns/linode",
+            "purl": "",
+            "version": "v0.5.0"
+          },
+          {
             "name": "github.com/libdns/ovh",
             "purl": "",
             "version": "v1.1.1"
@@ -721,6 +773,11 @@
             "name": "github.com/libdns/route53",
             "purl": "",
             "version": "v1.6.3"
+          },
+          {
+            "name": "github.com/linode/linodego",
+            "purl": "",
+            "version": "v1.56.0"
           },
           {
             "name": "github.com/manifoldco/promptui",
@@ -1228,15 +1285,15 @@
       "source": "upstream",
       "summary": {
         "dotnet": 0,
-        "freebsd": 38,
-        "go": 188,
+        "freebsd": 39,
+        "go": 198,
         "java": 0,
         "node": 0,
         "php": 0,
         "python": 0,
         "ruby": 0,
         "rust": 0,
-        "total": 226
+        "total": 237
       }
     }
   }
