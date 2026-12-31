@@ -4,7 +4,7 @@ x-daemonless:
   title: "Daemonless Reverse Proxy"
   type: appliance
   icon: ":material-shield-check:"
-  category: "Network"
+  category: "Networking"
   description: "Give every app on your network a real name with HTTPS: radarr.home.lan instead of 192.168.1.20:7878. Set up in a browser, no config files."
   upstream_url: "https://github.com/daemonless/reverse-proxy"
   web_url: "https://daemonless.io/images/reverse-proxy/"
