@@ -23,6 +23,8 @@ RUN v="${CADDY_VERSION:-$(fetch -v -o /dev/null https://github.com/caddyserver/c
       --with github.com/caddy-dns/hetzner \
       --with github.com/caddy-dns/ovh \
       --with github.com/caddy-dns/gandi \
+      --with github.com/caddy-dns/digitalocean \
+      --with github.com/caddy-dns/linode \
       --with github.com/caddy-dns/rfc2136 \
       --with github.com/caddy-dns/acmedns \
       --with github.com/caddy-dns/duckdns@v0.5.0 \
@@ -58,7 +60,7 @@ LABEL org.opencontainers.image.title="Daemonless Reverse Proxy" \
       org.opencontainers.image.licenses="BSD-2-Clause" \
       org.opencontainers.image.vendor="daemonless" \
       org.opencontainers.image.authors="daemonless" \
-      io.daemonless.category="Network" \
+      io.daemonless.category="Networking" \
       io.daemonless.port="8443" \
       io.daemonless.volumes="/config,/data" \
       io.daemonless.healthcheck-url="https://localhost:8443/healthz" \
