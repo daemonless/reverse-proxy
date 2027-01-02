@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-31T11:45:28Z",
+  "generated": "2027-01-02T11:16:43Z",
   "image": "reverse-proxy",
   "tags": {
     "latest-amd64": {
       "app_version": "0.4.0",
       "arch": "amd64",
-      "generated": "2026-12-31T11:44:35Z",
+      "generated": "2027-01-02T11:16:09Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -245,7 +245,7 @@
               "BSD2CLAUSE"
             ],
             "name": "daemonless-tools",
-            "version": "0.1.0"
+            "version": "0.1.2"
           },
           {
             "licenses": [
