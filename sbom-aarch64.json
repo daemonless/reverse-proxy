@@ -1,11 +1,11 @@
 {
-  "generated": "2027-01-02T11:19:15Z",
+  "generated": "2027-01-02T12:10:37Z",
   "image": "reverse-proxy",
   "tags": {
     "latest-aarch64": {
       "app_version": "0.4.0",
       "arch": "aarch64",
-      "generated": "2027-01-02T11:18:15Z",
+      "generated": "2027-01-02T12:09:37Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
